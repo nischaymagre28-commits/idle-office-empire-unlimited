@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Idle Office Empire — Unlimited Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --content: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      user-select: none;
+    }
+    /* Custom thin scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-48px) scale(1.15); opacity: 0; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .panel-anim { animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .pulse-glow { animation: pulseGlow 2s infinite; }
+    .hex-badge {
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] flex flex-col h-full w-full">
+
+  <!-- TOP HUD BAR -->
+  <header class="shrink-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-2 sm:px-3 py-1.5 shadow-sm">
+    <div class="flex items-center justify-between gap-2 max-w-full">
+      <!-- Level Badge + Income -->
+      <div class="flex items-center gap-2 min-w-0 shrink-0">
+        <div class="relative w-9 h-9 sm:w-10 sm:h-10 hex-badge bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow-md shrink-0 cursor-pointer" onclick="openPanel('office')" title="Company Level">
+          <span id="hud-level" class="text-white font-black text-sm sm:text-base tabular drop-shadow">1</span>
+        </div>
+        <div class="hidden sm:flex flex-col leading-tight">
+          <span class="text-[11px] font-bold tracking-wide uppercase text-[var(--muted-foreground)]">Idle Office Empire</span>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-emerald-500 font-bold tabular" id="hud-income">+$0/s</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold text-[10px]" id="hud-mult">×1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Currencies Strip -->
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <!-- Cash -->
+        <button onclick="refillCurrency('cash')" class="flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500/25 transition shrink-0" title="Cash Currency (Click for Bonus)">
+          <span class="text-sm">💵</span>
+          <span id="hud-cash" class="text-xs font-extrabold text-emerald-500 tabular">∞ $999.9T</span>
+        </button>
+        <!-- Coins -->
+        <button onclick="refillCurrency('coins')" class="flex items-center gap-1 px-2 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 transition shrink-0" title="Gold Coins (Click for Bonus)">
+          <span class="text-sm">🪙</span>
+          <span id="hud-coins" class="text-xs font-extrabold text-amber-500 tabular">∞</span>
+        </button>
+        <!-- Gems -->
+        <button onclick="refillCurrency('gems')" class="flex items-center gap-1 px-2 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 transition shrink-0" title="Gems (Click for Bonus)">
+          <span class="text-sm">♦️</span>
+          <span id="hud-gems" class="text-xs font-extrabold text-rose-500 tabular">∞</span>
+        </button>
+        <!-- Diamonds -->
+        <button onclick="refillCurrency('diamonds')" class="flex items-center gap-1 px-2 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0" title="Diamonds (Click for Bonus)">
+          <span class="text-sm">💎</span>
+          <span id="hud-diamonds" class="text-xs font-extrabold text-sky-500 tabular">∞</span>
+        </button>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-unlimited" onclick="toggleUnlimitedModal()" class="px-2 py-1 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-[11px] font-black shadow hover:brightness-110 transition whitespace-nowrap">
+          ∞ MAX
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="w-8 h-8 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-sm hover:bg-[var(--card-border)] transition" title="Toggle Sound">
+          🔊
+        </button>
+        <button onclick="openSettings()" class="w-8 h-8 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-sm hover:bg-[var(--card-border)] transition" title="Settings">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CANVAS AREA -->
+  <main class="relative flex-1 min-h-0 w-full overflow-hidden">
+    <canvas id="gameCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+    <!-- Floating Floor Selector (Top Left) -->
+    <div class="absolute top-3 left-3 z-20 flex flex-col gap-1.5">
+      <div class="flex items-center gap-1 bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-xl p-1 shadow-lg">
+        <button onclick="switchFloor(0)" id="floor-btn-0" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">F1</button>
+        <button onclick="switchFloor(1)" id="floor-btn-1" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">F2</button>
+        <button onclick="switchFloor(2)" id="floor-btn-2" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">F3</button>
+      </div>
+      <!-- Mobile income badge -->
+      <div class="sm:hidden bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-lg px-2 py-1 text-[11px] font-bold flex items-center gap-1.5 shadow">
+        <span class="text-emerald-500 tabular" id="hud-income-m">+$0/s</span>
+        <span class="text-amber-500" id="hud-mult-m">×1</span>
+      </div>
+      <!-- Happiness / Speed chips -->
+      <div class="bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-xl px-2.5 py-1.5 shadow-lg flex items-center gap-2.5 text-xs">
+        <div class="flex items-center gap-1" title="Office Happiness">
+          <span>😊</span>
+          <span id="stat-happy" class="font-bold tabular">100%</span>
+        </div>
+        <div class="w-px h-3 bg-[var(--border)]"></div>
+        <div class="flex items-center gap-1" title="Employees">
+          <span>👥</span>
+          <span id="stat-staff" class="font-bold tabular">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Quick Action Buttons (Top Right) -->
+    <div class="absolute top-3 right-3 z-20 flex flex-col gap-1.5 items-end">
+      <button onclick="triggerTurboBoost()" id="btn-turbo" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold shadow-lg hover:scale-105 active:scale-95 transition flex items-center gap-1.5 pulse-glow">
+        <span>⚡</span>
+        <span id="turbo-label">2x Turbo</span>
+      </button>
+      <button onclick="upgradeAllRooms()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-extrabold shadow-lg hover:scale-105 active:scale-95 transition flex items-center gap-1.5">
+        <span>⬆️</span>
+        <span>Upgrade All</span>
+      </button>
+      <button onclick="collectMegaRain()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-extrabold shadow-lg hover:scale-105 active:scale-95 transition flex items-center gap-1.5">
+        <span>💰</span>
+        <span>Cash Rain</span>
+      </button>
+      <!-- Zoom controls -->
+      <div class="flex items-center gap-1 bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-xl p-1 shadow-lg mt-1">
+        <button onclick="zoomCamera(0.15)" class="w-7 h-7 rounded-lg hover:bg-[var(--background)] font-bold text-sm flex items-center justify-center" title="Zoom In">+</button>
+        <button onclick="zoomCamera(-0.15)" class="w-7 h-7 rounded-lg hover:bg-[var(--background)] font-bold text-sm flex items-center justify-center" title="Zoom Out">−</button>
+        <button onclick="resetCamera()" class="px-1.5 h-7 rounded-lg hover:bg-[var(--background)] font-bold text-[11px] flex items-center justify-center" title="Center View">⌖</button>
+      </div>
+    </div>
+
+    <!-- Selected Room Quick Card (Bottom Floating over Canvas) -->
+    <div id="room-popup" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-md bg-[var(--card)]/95 backdrop-blur border border-[var(--border)] rounded-2xl shadow-2xl p-3 panel-anim">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="rp-icon" class="w-11 h-11 rounded-xl bg-blue-500/15 flex items-center justify-center text-2xl shrink-0">💻</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 id="rp-name" class="font-extrabold text-sm truncate">Room Name</h3>
+              <span id="rp-lvl" class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-500 text-[10px] font-black tabular">Lv.1</span>
+            </div>
+            <p id="rp-desc" class="text-[11px] text-[var(--muted-foreground)] truncate">Produces revenue</p>
+            <div class="flex items-center gap-2 mt-0.5 text-[11px] font-bold">
+              <span id="rp-income" class="text-emerald-500 tabular">+$0/s</span>
+              <span id="rp-staff" class="text-[var(--muted-foreground)]">👥 2/4</span>
+              <span id="rp-mgr" class="text-amber-500">No Manager</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="closeRoomPopup()" class="w-7 h-7 rounded-lg hover:bg-[var(--background)] flex items-center justify-center text-xs shrink-0">✕</button>
+      </div>
+      <div id="rp-actions" class="grid grid-cols-3 gap-1.5 mt-2.5"></div>
+    </div>
+
+    <!-- Floating Toast Notifications -->
+    <div id="toast-container" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5"></div>
+  </main>
+
+  <!-- SLIDE-UP PANEL DRAWER -->
+  <div id="panel-overlay" class="hidden fixed inset-0 z-40 flex flex-col justify-end bg-black/40 backdrop-blur-[2px]" onclick="if(event.target===this) closePanel()">
+    <div class="w-full max-w-3xl mx-auto max-h-[78vh] bg-[var(--card)] border-t sm:border border-[var(--border)] rounded-t-3xl sm:rounded-2xl sm:mb-16 shadow-2xl flex flex-col overflow-hidden panel-anim">
+      <div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]">
+        <div class="flex items-center gap-2">
+          <span id="panel-icon" class="text-xl">🏗️</span>
+          <div>
+            <h2 id="panel-title" class="font-black text-base leading-tight">Panel</h2>
+            <p id="panel-subtitle" class="text-[11px] text-[var(--muted-foreground)]">Subtitle</p>
+          </div>
+        </div>
+        <button onclick="closePanel()" class="w-8 h-8 rounded-full bg-[var(--background)] hover:bg-[var(--card-border)] flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div id="panel-body" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (Matching Reference Screenshot!) -->
+  <nav class="shrink-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-1 sm:px-3 py-1.5 shadow-lg">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1">
+      <button onclick="openPanel('shop')" data-tab="shop" class="nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition hover:bg-[var(--background)]">
+        <span class="text-lg sm:text-xl leading-none">🛒</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5 uppercase tracking-tight">Shop</span>
+        <span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+      <button onclick="openPanel('build')" data-tab="build" class="nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition hover:bg-[var(--background)]">
+        <span class="text-lg sm:text-xl leading-none">🏗️</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5 uppercase tracking-tight">Build</span>
+      </button>
+      <button onclick="openPanel('office')" data-tab="office" class="nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition bg-sky-500/15 text-sky-500 border border-sky-500/30">
+        <span class="text-lg sm:text-xl leading-none">🏢</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5 uppercase tracking-tight">Office</span>
+      </button>
+      <button onclick="openPanel('managers')" data-tab="managers" class="nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition hover:bg-[var(--background)]">
+        <span class="text-lg sm:text-xl leading-none">👔</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5 uppercase tracking-tight">Managers</span>
+        <span id="badge-managers" class="absolute top-0.5 right-1 sm:right-3 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">!</span>
+      </button>
+      <button onclick="openPanel('invest')" data-tab="invest" class="nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition hover:bg-[var(--background)]">
+        <span class="text-lg sm:text-xl leading-none">📈</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5 uppercase tracking-tight">Invest</span>
+      </button>
+    </div>
+  </nav>
+
+<script>
+/* ============================================================================
+   IDLE OFFICE EMPIRE — UNLIMITED EDITION
+   Self-contained Isometric 2.5D Office Tycoon Game
+   ============================================================================ */
+
+// ---------- Audio Engine (Procedural Web Audio SFX) ----------
+const SFX = {
+  ctx: null,
+  enabled: true,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  play(type) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now); osc.stop(now + 0.055);
+      } else if (type === 'coin') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1320, now + 0.055);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.19);
+      } else if (type === 'upgrade') {
+        osc.type = 'triangle';
+        [523, 659, 784, 1046].forEach((f, i) => {
+          osc.frequency.setValueAtTime(f, now + i * 0.045);
+        });
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now); osc.stop(now + 0.26);
+      } else if (type === 'fanfare') {
+        [440, 554, 659, 880].forEach((f, i) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + i * 0.07);
+          g.gain.setValueAtTime(0.07, now + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.35);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.36);
+        });
+      }
+    } catch (e) {}
+  }
+};
+
+// ---------- Formatters ----------
+function fmt(num) {
+  if (!isFinite(num)) return '∞';
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+  if (abs >= 1e18) return sign + (abs / 1e18).toFixed(2) + 'Qi';
+  if (abs >= 1e15) return sign + (abs / 1e15).toFixed(2) + 'Qa';
+  if (abs >= 1e12) return sign + (abs / 1e12).toFixed(2) + 'T';
+  if (abs >= 1e9) return sign + (abs / 1e9).toFixed(2) + 'B';
+  if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2) + 'M';
+  if (abs >= 1e3) return sign + (abs / 1e3).toFixed(1) + 'K';
+  return sign + Math.floor(abs).toString();
+}
+
+// ---------- Game Catalogs ----------
+const FLOORS = [
+  { id: 0, name: 'Floor 1: Startup Hub', theme: 'modern', unlockCost: 0 },
+  { id: 1, name: 'Floor 2: Tech Tower', theme: 'cyber', unlockCost: 500000 },
+  { id: 2, name: 'Floor 3: Global HQ', theme: 'luxury', unlockCost: 50000000 },
+];
+
+const ROOM_TEMPLATES = [
+  { id: 'reception', name: 'Reception & Lobby', icon: '🛋️', desc: 'VIP clients & first impressions', gx: 0, gy: 0, w: 3, h: 3, baseIncome: 120, baseCost: 500, maxLevel: 50, colorFloor: '#d6d3cb', colorWall: '#eef0f3', startUnlocked: true, staffBase: 2 },
+  { id: 'devstudio', name: 'Core Dev Studio', icon: '💻', desc: 'Coders building flagship apps', gx: 3, gy: 0, w: 4, h: 3, baseIncome: 380, baseCost: 1200, maxLevel: 50, colorFloor: '#c9b79c', colorWall: '#f0ece4', startUnlocked: true, staffBase: 4 },
+  { id: 'restroom', name: 'Restroom & Lounge', icon: '🚻', desc: 'Boosts team happiness +15%', gx: 0, gy: 3, w: 3, h: 2, baseIncome: 95, baseCost: 800, maxLevel: 50, colorFloor: '#b6d6df', colorWall: '#e2f1f5', startUnlocked: true, staffBase: 1 },
+  { id: 'cafe', name: 'Café & Espresso', icon: '☕', desc: 'Speed & morale caffeine boost', gx: 3, gy: 3, w: 4, h: 2, baseIncome: 290, baseCost: 2200, maxLevel: 50, colorFloor: '#d5b999', colorWall: '#f6ede4', startUnlocked: true, staffBase: 2 },
+  { id: 'meeting', name: 'Boardroom Suite', icon: '📊', desc: 'Closes million-dollar deals', gx: 0, gy: 5, w: 3, h: 3, baseIncome: 950, baseCost: 15000, maxLevel: 50, colorFloor: '#cbd5e1', colorWall: '#e9eef4', startUnlocked: false, staffBase: 3 },
+  { id: 'server', name: 'AI Server Room', icon: '🖥️', desc: '24/7 cloud compute revenue', gx: 3, gy: 5, w: 2, h: 3, baseIncome: 2400, baseCost: 45000, maxLevel: 50, colorFloor: '#94a3b8', colorWall: '#dbe4ee', startUnlocked: false, staffBase: 2 },
+  { id: 'gaming', name: 'Gaming & Chill Zone', icon: '🎮', desc: 'Prevents burnout, +25% speed', gx: 5, gy: 5, w: 2, h: 3, baseIncome: 1100, baseCost: 30000, maxLevel: 50, colorFloor: '#c4b5fd', colorWall: '#ede9fe', startUnlocked: false, staffBase: 3 },
+  { id: 'ceo', name: 'CEO Penthouse', icon: '👑', desc: 'Executive strategy & prestige', gx: 7, gy: 0, w: 2, h: 5, baseIncome: 6500, baseCost: 120000, maxLevel: 50, colorFloor: '#e5d3b3', colorWall: '#f8f1e4', startUnlocked: false, staffBase: 2 },
+];
+
+const MANAGERS_LIST = [
+  { id: 'm1', name: 'Priya Sharma', role: 'Lobby Director', room: 'reception', icon: '👩‍💼', rarity: 'Common', mult: 2.5, cost: 1000 },
+  { id: 'm2', name: 'Arjun Mehta', role: 'Principal Architect', room: 'devstudio', icon: '👨‍💻', rarity: 'Epic', mult: 4.0, cost: 3500 },
+  { id: 'm3', name: 'Maya Lin', role: 'Wellness Lead', room: 'restroom', icon: '🧑‍⚕️', rarity: 'Rare', mult: 2.2, cost: 2000 },
+  { id: 'm4', name: 'Alex Rivera', role: 'Master Barista', room: 'cafe', icon: '🧑‍🍳', rarity: 'Rare', mult: 3.0, cost: 5000 },
+  { id: 'm5', name: 'Viktor Novak', role: 'VP Strategy', room: 'meeting', icon: '🧔', rarity: 'Epic', mult: 4.5, cost: 20000 },
+  { id: 'm6', name: 'Dr. Nova Kim', role: 'AI Systems Head', room: 'server', icon: '🤖', rarity: 'Legendary', mult: 7.0, cost: 50000 },
+  { id: 'm7', name: 'Zack Carter', role: 'Culture Chief', room: 'gaming', icon: '🎧', rarity: 'Epic', mult: 3.8, cost: 35000 },
+  { id: 'm8', name: 'Elena Vance', role: 'Chief Executive', room: 'ceo', icon: '👸', rarity: 'Legendary', mult: 10.0, cost: 150000 },
+  { id: 'm9', name: 'Rohan Patel', role: 'Global CFO', room: 'all', icon: '💼', rarity: 'Legendary', mult: 3.0, cost: 250000 },
+  { id: 'm10', name: 'Sophia Chen', role: 'Growth Hacker', room: 'all', icon: '🚀', rarity: 'Epic', mult: 2.5, cost: 100000 },
+];
+
+const SHOP_ITEMS = [
+  { id: 'boost_perm_2x', name: 'Permanent 2x Revenue', desc: 'Doubles every single office income forever', icon: '⚡', priceLabel: '50 💎', currency: 'diamonds', cost: 50, type: 'mult', value: 2 },
+  { id: 'boost_perm_10x', name: 'VIP 10x Turbo License', desc: 'Massive 10x permanent global multiplier', icon: '🔥', priceLabel: '250 💎', currency: 'diamonds', cost: 250, type: 'mult', value: 10 },
+  { id: 'warp_1h', name: '1 Hour Time Warp', desc: 'Instantly earn 1 full hour of revenue', icon: '⏩', priceLabel: '25 ♦️', currency: 'gems', cost: 25, type: 'warp', seconds: 3600 },
+  { id: 'warp_24h', name: '24 Hour Mega Warp', desc: 'Instantly earn an entire day of income!', icon: '🌟', priceLabel: '100 💎', currency: 'diamonds', cost: 100, type: 'warp', seconds: 86400 },
+  { id: 'pet_dog', name: 'Golden Office Dog', desc: 'Cuteness +100! Walks around boosting morale', icon: '🐕', priceLabel: '80 🪙', currency: 'coins', cost: 80, type: 'pet', value: 1.5 },
+  { id: 'pet_bot', name: 'Robo-Delivery Bot', desc: 'Automated coffee & code assistant (+3x)', icon: '🤖', priceLabel: '300 💎', currency: 'diamonds', cost: 300, type: 'pet', value: 3 },
+  { id: 'car_lambo', name: 'Supercar: Apex GT', desc: 'Executive fleet trophy (+5x Prestige)', icon: '🏎️', priceLabel: '500 ♦️', currency: 'gems', cost: 500, type: 'luxury', value: 5 },
+  { id: 'heli_vip', name: 'Private Rooftop Chopper', desc: 'VIP arrival bonus (+8x Global Income)', icon: '🚁', priceLabel: '1,000 💎', currency: 'diamonds', cost: 1000, type: 'luxury', value: 8 },
+  { id: 'skin_cyber', name: 'Cyberpunk Neon Theme', desc: 'Sleek futuristic dark floor glow', icon: '🌃', priceLabel: '150 ♦️', currency: 'gems', cost: 150, type: 'theme', theme: 'cyber' },
+  { id: 'skin_gold', name: 'Royal Marble Theme', desc: 'Warm gold & ivory executive vibe', icon: '🏛️', priceLabel: '150 💎', currency: 'diamonds', cost: 150, type: 'theme', theme: 'luxury' },
+  { id: 'skin_modern', name: 'Classic Studio Theme', desc: 'Cozy bright modern wood & slate', icon: '🏢', priceLabel: 'Free', currency: 'coins', cost: 0, type: 'theme', theme: 'modern' },
+];
+
+const STOCKS_DEF = [
+  { id: 'BYTE', name: 'ByteCorp AI', icon: '🧠', base: 140, color: '#3b82f6' },
+  { id: 'CHAI', name: 'ChaiTech Labs', icon: '☕', base: 85, color: '#f59e0b' },
+  { id: 'NOVA', name: 'NovaCloud', icon: '☁️', base: 260, color: '#8b5cf6' },
+  { id: 'PAYX', name: 'PixelPay', icon: '💳', base: 62, color: '#10b981' },
+  { id: 'SOLR', name: 'SolarGrid X', icon: '☀️', base: 118, color: '#f97316' },
+  { id: 'ORBT', name: 'OrbitSpace', icon: '🚀', base: 420, color: '#ec4899' },
+];
+
+const REAL_ESTATE_DEF = [
+  { id: 're1', name: 'Skyline Loft', icon: '🏠', income: 15000, cost: 100000 },
+  { id: 're2', name: 'Neon Mall Plaza', icon: '🏬', income: 85000, cost: 1200000 },
+  { id: 're3', name: 'Silicon Tech Park', icon: '🏙️', income: 420000, cost: 15000000 },
+  { id: 're4', name: 'Emerald Private Island', icon: '🏝️', income: 2500000, cost: 180000000 },
+  { id: 're5', name: 'Orbital HQ Station', icon: '🛰️', income: 18000000, cost: 1000000000 },
+];
+
+const CONTRACTS_DEF = [
+  { id: 'c1', name: 'Mobile App Redesign', client: 'Pulse Fintech', reward: 50000, xp: 40, icon: '📱' },
+  { id: 'c2', name: 'AI Support Agent', client: 'ShopNova Global', reward: 250000, xp: 90, icon: '🤖' },
+  { id: 'c3', name: 'Cloud Migration Deal', client: 'MetroBank', reward: 1200000, xp: 160, icon: '☁️' },
+  { id: 'c4', name: 'Global IPO Launchpad', client: 'VentureX', reward: 9500000, xp: 300, icon: '🎉' },
+];
+
+const MISSIONS_DEF = [
+  { id: 'q1', title: 'Upgrade any room to Lv.5', target: 5, type: 'maxRoomLvl', reward: '250 💎' },
+  { id: 'q2', title: 'Unlock all 8 rooms on Floor 1', target: 8, type: 'unlockedF0', reward: '500 ♦️' },
+  { id: 'q3', title: 'Hire 3 Office Managers', target: 3, type: 'hiredManagers', reward: '1,000 🪙' },
+  { id: 'q4', title: 'Unlock Floor 2 or 3', target: 2, type: 'unlockedFloors', reward: '2,500 💎' },
+  { id: 'q5', title: 'Buy a Shop Booster or Luxury Item', target: 1, type: 'shopOwned', reward: '500 💎' },
+];
+
+// ---------- Default State (UNLIMITED EVERYTHING ON BY DEFAULT!) ----------
+function createInitialState() {
+  const floors = FLOORS.map((f, fIdx) => ({
+    id: f.id,
+    unlocked: fIdx === 0 || true, // Floor 1 ready; all unlockable instantly in Unlimited mode
+    rooms: ROOM_TEMPLATES.map(r => ({
+      id: r.id,
+      unlocked: fIdx === 0 ? r.startUnlocked : (r.id === 'reception' || r.id === 'devstudio'),
+      level: r.startUnlocked ? (r.id === 'reception' ? 2 : 1) : 1,
+      furnitureLvl: 1,
+    })),
+  }));
+  // Make Floor 2 & 3 initially locked so user enjoys unlocking them (for free in ∞ mode!)
+  floors[1].unlocked = false;
+  floors[2].unlocked = false;
+
+  const stocks = {};
+  STOCKS_DEF.forEach(s => {
+    const history = [];
+    let p = s.base;
+    for (let i = 0; i < 24; i++) {
+      p = Math.max(10, p * (1 + (Math.random() - 0.48) * 0.08));
+      history.push(p);
+    }
+    stocks[s.id] = { price: p, history, shares: 0, avgCost: 0 };
+  });
+
+  return {
+    unlimitedMode: true,
+    cash: 999999999999999,
+    coins: 999999999,
+    gems: 999999999,
+    diamonds: 999999999,
+    level: 20, // Starts at Level 20 like the Play Store screenshot!
+    xp: 45,
+    xpNext: 100,
+    prestigeMult: 1,
+    globalMult: 1,
+    activeFloor: 0,
+    theme: 'modern',
+    floors,
+    managers: { m1: 1 }, // Start with Reception Manager
+    shopOwned: {},
+    stocks,
+    realEstate: {},
+    claimedMissions: {},
+    contractsCompleted: 0,
+    turboEnd: 0,
+    turboFactor: 1,
+    autoUpgrade: false,
+    sound: true,
+    elevatorLevel: 1,
+  };
+}
+
+let state = createInitialState();
+
+// Try restoring from localStorage
+try {
+  const saved = localStorage.getItem('idle_office_unlimited_v1');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = { ...createInitialState(), ...parsed };
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem('idle_office_unlimited_v1', JSON.stringify(state));
+  } catch (e) {}
+}
+
+// Keep Unlimited Economy Forever Maxed!
+function enforceUnlimited() {
+  if (state.unlimitedMode) {
+    if (state.cash < 999999999999) state.cash = 999999999999999;
+    if (state.coins < 99999999) state.coins = 999999999;
+    if (state.gems < 99999999) state.gems = 999999999;
+    if (state.diamonds < 99999999) state.diamonds = 999999999;
+  }
+}
+
+// Spend helper (always succeeds in Unlimited Mode!)
+function spend(currency, amount) {
+  if (state.unlimitedMode) {
+    enforceUnlimited();
+    return true;
+  }
+  if ((state[currency] || 0) >= amount) {
+    state[currency] -= amount;
+    return true;
+  }
+  toast(`Not enough ${currency}! Turn on ∞ MAX mode.`, 'warning');
+  return false;
+}
+
+// ---------- Economy Calculations ----------
+function getRoomTemplate(id) {
+  return ROOM_TEMPLATES.find(r => r.id === id);
+}
+
+function getRoomIncome(floorIdx, roomState) {
+  if (!state.floors[floorIdx].unlocked || !roomState.unlocked) return 0;
+  const tpl = getRoomTemplate(roomState.id);
+  const floorMult = Math.pow(3.5, floorIdx);
+  let base = tpl.baseIncome * Math.pow(1.28, roomState.level - 1) * floorMult;
+  // Manager bonus
+  const mgr = MANAGERS_LIST.find(m => m.room === roomState.id);
+  if (mgr && state.managers[mgr.id]) {
+    base *= (1 + (mgr.mult - 1) * (1 + (state.managers[mgr.id] - 1) * 0.4));
+  }
+  // Global managers
+  MANAGERS_LIST.filter(m => m.room === 'all').forEach(m => {
+    if (state.managers[m.id]) {
+      base *= (1 + (m.mult - 1) * (1 + (state.managers[m.id] - 1) * 0.3));
+    }
+  });
+  return base * state.globalMult * state.prestigeMult * getActiveTurbo();
+}
+
+function getActiveTurbo() {
+  return Date.now() < state.turboEnd ? state.turboFactor : 1;
+}
+
+function getTotalIncomePerSec() {
+  let total = 0;
+  state.floors.forEach((f, fi) => {
+    if (!f.unlocked) return;
+    f.rooms.forEach(r => total += getRoomIncome(fi, r));
+  });
+  REAL_ESTATE_DEF.forEach(re => {
+    if (state.realEstate[re.id]) total += re.income * state.realEstate[re.id] * state.prestigeMult;
+  });
+  return total;
+}
+
+function getUpgradeCost(roomState) {
+  const tpl = getRoomTemplate(roomState.id);
+  return Math.floor(tpl.baseCost * Math.pow(1.22, roomState.level - 1));
+}
+
+function getTotalStaff() {
+  let count = 0;
+  const floor = state.floors[state.activeFloor];
+  if (!floor) return 0;
+  floor.rooms.forEach(r => {
+    if (r.unlocked) {
+      const tpl = getRoomTemplate(r.id);
+      count += tpl.staffBase + Math.floor(r.level / 4);
+    }
+  });
+  return count;
+}
+
+function getHappiness() {
+  const f = state.floors[state.activeFloor];
+  if (!f) return 100;
+  let score = 70;
+  const rr = f.rooms.find(r => r.id === 'restroom');
+  const cafe = f.rooms.find(r => r.id === 'cafe');
+  const game = f.rooms.find(r => r.id === 'gaming');
+  if (rr && rr.unlocked) score += Math.min(12, 6 + rr.level);
+  if (cafe && cafe.unlocked) score += Math.min(12, 6 + cafe.level);
+  if (game && game.unlocked) score += Math.min(10, 5 + game.level);
+  if (state.shopOwned['pet_dog']) score += 8;
+  return Math.min(100, score);
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  while (state.xp >= state.xpNext) {
+    state.xp -= state.xpNext;
+    state.level += 1;
+    state.xpNext = Math.floor(state.xpNext * 1.15);
+    SFX.play('fanfare');
+    spawnConfetti(canvas.width / 2, canvas.height / 3, 28);
+    toast(`🎉 Level Up! Company Level ${state.level}!`, 'success');
+  }
+}
+
+// ---------- Canvas & Isometric Engine ----------
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const TILE_W = 68;
+const TILE_H = 34;
+const WALL_H = 44;
+
+let cam = { x: 0, y: 0, zoom: 1, dragging: false, startX: 0, startY: 0, moved: false };
+let selectedRoomId = null;
+let animTime = 0;
+
+// Theme Palettes
+const THEMES = {
+  modern: {
+    bgTop: '#1e293b', bgBot: '#0f172a',
+    slabSideL: '#334155', slabSideR: '#1e293b',
+    wallTop: '#cbd5e1', wallL: '#e2e8f0', wallR: '#cbd5e1',
+    accent: '#3b82f6', floorTint: null,
+  },
+  cyber: {
+    bgTop: '#0d1026', bgBot: '#050614',
+    slabSideL: '#1e1b4b', slabSideR: '#0f0e2a',
+    wallTop: '#38bdf8', wallL: '#1e293b', wallR: '#0f172a',
+    accent: '#06b6d4', floorTint: 'rgba(56, 189, 248, 0.08)',
+  },
+  luxury: {
+    bgTop: '#2c221b', bgBot: '#15100c',
+    slabSideL: '#5c4734', slabSideR: '#3d2e21',
+    wallTop: '#f5d08a', wallL: '#f7efe1', wallR: '#e5d5bc',
+    accent: '#f59e0b', floorTint: 'rgba(245, 198, 92, 0.08)',
+  }
+};
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (cam.x === 0 && cam.y === 0) resetCamera();
+}
+
+function resetCamera() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  cam.x = rect.width / 2;
+  cam.y = rect.height * 0.24;
+  cam.zoom = rect.width < 520 ? 0.62 : (rect.width < 900 ? 0.85 : 1.02);
+}
+
+function zoomCamera(delta) {
+  cam.zoom = Math.max(0.42, Math.min(1.8, cam.zoom + delta));
+}
+
+function isoToScreen(gx, gy, gz = 0) {
+  return {
+    x: cam.x + (gx - gy) * (TILE_W / 2) * cam.zoom,
+    y: cam.y + (gx + gy) * (TILE_H / 2) * cam.zoom - gz * cam.zoom,
+  };
+}
+
+// Particles & Floating Text
+const particles = [];
+const floaters = [];
+
+function spawnFloater(x, y, text, color = '#10b981') {
+  floaters.push({ x, y, text, color, life: 1.0, vy: -38 });
+}
+
+function spawnConfetti(x, y, count = 18) {
+  const cols = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#38bdf8'];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 260,
+      vy: -80 - Math.random() * 200,
+      size: 4 + Math.random() * 5,
+      color: cols[i % cols.length],
+      life: 1.0,
+      rot: Math.random() * Math.PI * 2,
+    });
+  }
+}
+
+// Animated Employees
+const workers = [];
+const WORKER_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#14b8a6'];
+const SKIN_COLORS = ['#f6d5b8', '#e2b48e', '#c68d60', '#f9e0c8', '#8d5d3b'];
+const BUBBLES = ['💻', '💰', '☕', '💡', '🔥', '🚀', '✨', '📊'];
+
+function syncWorkers() {
+  const floor = state.floors[state.activeFloor];
+  if (!floor) return;
+  const targetCount = Math.min(24, Math.max(4, getTotalStaff()));
+  while (workers.length < targetCount) {
+    const unlockedRooms = floor.rooms.filter(r => r.unlocked);
+    const home = unlockedRooms[Math.floor(Math.random() * unlockedRooms.length)] || floor.rooms[0];
+    const tpl = getRoomTemplate(home.id);
+    workers.push({
+      gx: tpl.gx + 0.6 + Math.random() * (tpl.w - 1.2),
+      gy: tpl.gy + 0.6 + Math.random() * (tpl.h - 1.2),
+      tx: tpl.gx + 0.8 + Math.random() * (tpl.w - 1.6),
+      ty: tpl.gy + 0.8 + Math.random() * (tpl.h - 1.6),
+      roomId: home.id,
+      shirt: WORKER_COLORS[Math.floor(Math.random() * WORKER_COLORS.length)],
+      skin: SKIN_COLORS[Math.floor(Math.random() * SKIN_COLORS.length)],
+      speed: 0.7 + Math.random() * 0.6,
+      wait: Math.random() * 3,
+      bubble: null,
+      bubbleTimer: 0,
+      isPet: false,
+    });
+  }
+  // Add golden dog if owned!
+  if (state.shopOwned['pet_dog'] && !workers.some(w => w.isPet === 'dog')) {
+    workers.push({ gx: 1.5, gy: 1.5, tx: 4, ty: 2, roomId: 'reception', speed: 1.1, wait: 1, bubble: '🐾', bubbleTimer: 3, isPet: 'dog' });
+  }
+  if (state.shopOwned['pet_bot'] && !workers.some(w => w.isPet === 'bot')) {
+    workers.push({ gx: 4.5, gy: 1.5, tx: 2, ty: 3, roomId: 'devstudio', speed: 1.4, wait: 0.5, bubble: '⚡', bubbleTimer: 2, isPet: 'bot' });
+  }
+}
+
+// Drawing helpers for Isometric boxes
+function drawIsoPoly(pts, fill, stroke = null, lw = 1) {
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, stroke = null) {
+  const z = h;
+  const p00 = isoToScreen(gx, gy, 0);
+  const p10 = isoToScreen(gx + w, gy, 0);
+  const p11 = isoToScreen(gx + w, gy + d, 0);
+  const p01 = isoToScreen(gx, gy + d, 0);
+
+  const t00 = isoToScreen(gx, gy, z);
+  const t10 = isoToScreen(gx + w, gy, z);
+  const t11 = isoToScreen(gx + w, gy + d, z);
+  const t01 = isoToScreen(gx, gy + d, z);
+
+  // Left face (y + d)
+  drawIsoPoly([p01, p11, t11, t01], leftCol, stroke, 0.7);
+  // Right face (x + w)
+  drawIsoPoly([p10, p11, t11, t10], rightCol, stroke, 0.7);
+  // Top face
+  drawIsoPoly([t00, t10, t11, t01], topCol, stroke, 0.7);
+}
+
+function drawDeskAndPC(gx, gy, active = true) {
+  // Desk
+  drawIsoBox(gx, gy, 0.9, 0.55, 11, '#a67c52', '#7d5a38', '#684a2d');
+  // Dual monitor stand + glowing screens
+  const glow = active ? (Math.sin(animTime * 4 + gx) > 0 ? '#38bdf8' : '#60a5fa') : '#475569';
+  drawIsoBox(gx + 0.2, gy + 0.12, 0.5, 0.08, 22, '#1e293b', '#0f172a', '#1e293b');
+  const s1 = isoToScreen(gx + 0.22, gy + 0.21, 13);
+  const s2 = isoToScreen(gx + 0.68, gy + 0.21, 13);
+  const s3 = isoToScreen(gx + 0.68, gy + 0.21, 21);
+  const s4 = isoToScreen(gx + 0.22, gy + 0.21, 21);
+  drawIsoPoly([s1, s2, s3, s4], glow);
+  // Chair
+  drawIsoBox(gx + 0.3, gy + 0.62, 0.35, 0.32, 8, '#334155', '#1e293b', '#0f172a');
+}
+
+function drawPlant(gx, gy) {
+  drawIsoBox(gx, gy, 0.32, 0.32, 10, '#d97706', '#b45309', '#92400e');
+  const p = isoToScreen(gx + 0.16, gy + 0.16, 17);
+  ctx.fillStyle = '#16a34a';
+  ctx.beginPath(); ctx.arc(p.x, p.y, 9 * cam.zoom, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#22c55e';
+  ctx.beginPath(); ctx.arc(p.x - 3 * cam.zoom, p.y - 3 * cam.zoom, 6 * cam.zoom, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawServerRack(gx, gy, idx) {
+  drawIsoBox(gx, gy, 0.55, 0.55, 34, '#334155', '#1e293b', '#0f172a', '#475569');
+  // Blinking LEDs
+  for (let i = 0; i < 4; i++) {
+    const led = isoToScreen(gx + 0.15 + i * 0.1, gy + 0.56, 8 + i * 6);
+    const on = Math.sin(animTime * 6 + idx + i * 1.7) > 0;
+    ctx.fillStyle = on ? (i % 2 === 0 ? '#22d3ee' : '#4ade80') : '#0f172a';
+    ctx.fillRect(led.x, led.y, 3.5 * cam.zoom, 2.5 * cam.zoom);
+  }
+}
+
+function drawRoomInterior(tpl, rState, th) {
+  const { gx, gy, w, h, id } = tpl;
+  if (!rState.unlocked) {
+    // Locked construction zone overlay with UPGRADE/UNLOCK glowing sign
+    const center = isoToScreen(gx + w / 2, gy + h / 2, 10 + Math.sin(animTime * 3) * 3);
+    ctx.save();
+    const bw = 96 * cam.zoom, bh = 38 * cam.zoom;
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.92)';
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 2;
+    roundRect(ctx, center.x - bw / 2, center.y - bh / 2, bw, bh, 8 * cam.zoom);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${Math.max(10, 11 * cam.zoom)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('UNLOCK', center.x, center.y - 2 * cam.zoom);
+    ctx.fillStyle = '#fde047';
+    ctx.font = `800 ${Math.max(9, 10 * cam.zoom)}px sans-serif`;
+    ctx.fillText(state.unlimitedMode ? 'FREE ∞' : '$' + fmt(tpl.baseCost), center.x, center.y + 11 * cam.zoom);
+    ctx.restore();
+    return;
+  }
+
+  // Room-specific rich furniture!
+  if (id === 'reception') {
+    // Sofa
+    drawIsoBox(gx + 0.35, gy + 1.5, 1.5, 0.65, 10, '#1e6091', '#184e77', '#113a59');
+    drawIsoBox(gx + 0.35, gy + 1.5, 1.5, 0.18, 19, '#1a759f', '#184e77', '#113a59');
+    // Coffee table
+    drawIsoBox(gx + 0.7, gy + 2.3, 0.85, 0.42, 6, '#e2e8f0', '#cbd5e1', '#94a3b8');
+    // Reception desk
+    drawIsoBox(gx + 1.4, gy + 0.35, 1.2, 0.55, 15, '#ffffff', '#cbd5e1', '#94a3b8');
+    drawDeskAndPC(gx + 1.55, gy + 0.3, true);
+    // Water cooler
+    drawIsoBox(gx + 0.2, gy + 0.25, 0.32, 0.32, 22, '#38bdf8', '#e2e8f0', '#cbd5e1');
+    drawPlant(gx + 0.2, gy + 2.45);
+    drawPlant(gx + 2.45, gy + 2.45);
+  } else if (id === 'devstudio') {
+    const desks = Math.min(6, 2 + Math.floor(rState.level / 2));
+    const slots = [
+      [0.35, 0.35], [1.6, 0.35], [2.8, 0.35],
+      [0.35, 1.65], [1.6, 1.65], [2.8, 1.65]
+    ];
+    for (let i = 0; i < desks; i++) {
+      drawDeskAndPC(gx + slots[i][0], gy + slots[i][1], true);
+    }
+    drawPlant(gx + 3.55, gy + 0.25);
+    // Printer corner
+    drawIsoBox(gx + 3.3, gy + 2.1, 0.55, 0.45, 16, '#e2e8f0', '#94a3b8', '#64748b');
+  } else if (id === 'restroom') {
+    drawIsoBox(gx + 0.3, gy + 0.3, 0.6, 0.7, 26, '#f8fafc', '#cbd5e1', '#94a3b8');
+    drawIsoBox(gx + 1.05, gy + 0.3, 0.6, 0.7, 26, '#f8fafc', '#cbd5e1', '#94a3b8');
+    drawIsoBox(gx + 2.1, gy + 0.3, 0.5, 0.4, 13, '#ffffff', '#7dd3fc', '#38bdf8');
+    drawPlant(gx + 2.2, gy + 1.3);
+  } else if (id === 'cafe') {
+    // Espresso counter
+    drawIsoBox(gx + 0.4, gy + 0.3, 2.2, 0.55, 15, '#92400e', '#78350f', '#451a03');
+    // Coffee machine
+    drawIsoBox(gx + 0.8, gy + 0.35, 0.4, 0.35, 24, '#cbd5e1', '#334155', '#1e293b');
+    // Donut booth tables
+    drawIsoBox(gx + 0.6, gy + 1.25, 0.6, 0.5, 9, '#f59e0b', '#d97706', '#b45309');
+    drawIsoBox(gx + 2.0, gy + 1.25, 0.6, 0.5, 9, '#f59e0b', '#d97706', '#b45309');
+    drawIsoBox(gx + 3.1, gy + 0.3, 0.55, 0.45, 26, '#ef4444', '#dc2626', '#b91c1c'); // Vending machine
+    drawPlant(gx + 3.3, gy + 1.3);
+  } else if (id === 'meeting') {
+    // Large glass conference table
+    drawIsoBox(gx + 0.55, gy + 0.9, 1.9, 1.1, 11, '#7dd3fc', '#38bdf8', '#0284c7', '#e0f2fe');
+    // Presentation board
+    drawIsoBox(gx + 0.7, gy + 0.12, 1.5, 0.08, 30, '#0f172a', '#1e293b', '#0f172a');
+    const sc1 = isoToScreen(gx + 0.75, gy + 0.21, 12);
+    const sc2 = isoToScreen(gx + 2.15, gy + 0.21, 12);
+    const sc3 = isoToScreen(gx + 2.15, gy + 0.21, 27);
+    const sc4 = isoToScreen(gx + 0.75, gy + 0.21, 27);
+    drawIsoPoly([sc1, sc2, sc3, sc4], '#10b981');
+    drawPlant(gx + 0.2, gy + 2.4);
+  } else if (id === 'server') {
+    drawServerRack(gx + 0.25, gy + 0.3, 0);
+    drawServerRack(gx + 1.05, gy + 0.3, 1);
+    drawServerRack(gx + 0.25, gy + 1.4, 2);
+    drawServerRack(gx + 1.05, gy + 1.4, 3);
+  } else if (id === 'gaming') {
+    // Pool table
+    drawIsoBox(gx + 0.35, gy + 0.55, 1.25, 0.75, 11, '#10b981', '#78350f', '#451a03');
+    // Arcade cabinet
+    drawIsoBox(gx + 0.35, gy + 1.9, 0.55, 0.55, 29, '#8b5cf6', '#6d28d9', '#4c1d95');
+    // Beanbag
+    drawIsoBox(gx + 1.15, gy + 1.95, 0.55, 0.55, 9, '#f43f5e', '#e11d48', '#be123c');
+  } else if (id === 'ceo') {
+    // Executive luxury desk
+    drawIsoBox(gx + 0.45, gy + 0.65, 1.1, 0.7, 13, '#78350f', '#451a03', '#2d1102');
+    drawDeskAndPC(gx + 0.55, gy + 0.68, true);
+    // Trophy gold pedestal
+    drawIsoBox(gx + 1.25, gy + 2.3, 0.4, 0.4, 18, '#fde047', '#eab308', '#ca8a04');
+    // Lounge sofa
+    drawIsoBox(gx + 0.35, gy + 3.2, 1.3, 0.6, 10, '#334155', '#1e293b', '#0f172a');
+    drawPlant(gx + 0.25, gy + 4.2);
+    drawPlant(gx + 1.45, gy + 4.2);
+  }
+
+  // Floating Room Level / Upgrade Badge on Hover/Selection or periodic subtle indicator
+  const badgePos = isoToScreen(gx + w - 0.55, gy + 0.45, WALL_H + 6);
+  const isSel = selectedRoomId === id;
+  ctx.save();
+  ctx.fillStyle = isSel ? '#2563eb' : 'rgba(15, 23, 42, 0.82)';
+  ctx.strokeStyle = isSel ? '#93c5fd' : 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = isSel ? 2 : 1;
+  const label = `${tpl.icon} Lv.${rState.level}`;
+  ctx.font = `800 ${Math.max(9, 10 * cam.zoom)}px sans-serif`;
+  const tw = ctx.measureText(label).width + 12 * cam.zoom;
+  const bh = 18 * cam.zoom;
+  roundRect(ctx, badgePos.x - tw / 2, badgePos.y - bh / 2, tw, bh, 9 * cam.zoom);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, badgePos.x, badgePos.y + 0.5);
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawElevatorSign() {
+  // Iconic blue glowing UPGRADE sign like in the screenshot!
+  const pos = isoToScreen(2.6, 2.95, 32 + Math.sin(animTime * 3.5) * 3);
+  ctx.save();
+  const bw = 62 * cam.zoom, bh = 30 * cam.zoom;
+  ctx.fillStyle = '#2563eb';
+  ctx.strokeStyle = '#7dd3fc';
+  ctx.lineWidth = 1.8;
+  roundRect(ctx, pos.x - bw / 2, pos.y - bh / 2, bw, bh, 6 * cam.zoom);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 ${Math.max(7, 8 * cam.zoom)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('UPGRADE', pos.x, pos.y - 3 * cam.zoom);
+  ctx.fillStyle = '#fde047';
+  ctx.font = `900 ${Math.max(8, 9 * cam.zoom)}px sans-serif`;
+  ctx.fillText('⬆ Lv.' + state.level, pos.x, pos.y + 8 * cam.zoom);
+  ctx.restore();
+}
+
+function drawWorker(w) {
+  const bob = Math.abs(Math.sin(animTime * 8 + w.gx * 3)) * 2.5;
+  const p = isoToScreen(w.gx, w.gy, bob);
+  const z = cam.zoom;
+
+  if (w.isPet === 'dog') {
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y - 5 * z, 6 * z, 4 * z, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath(); ctx.arc(p.x + 5 * z, p.y - 8 * z, 4 * z, 0, Math.PI * 2); ctx.fill();
+  } else if (w.isPet === 'bot') {
+    drawIsoBox(w.gx - 0.14, w.gy - 0.14, 0.28, 0.28, 16, '#38bdf8', '#e2e8f0', '#94a3b8');
+  } else {
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 1 * z, 6 * z, 3 * z, 0, 0, Math.PI * 2); ctx.fill();
+    // Body
+    ctx.fillStyle = w.shirt;
+    roundRect(ctx, p.x - 4.5 * z, p.y - 16 * z, 9 * z, 12 * z, 3 * z);
+    ctx.fill();
+    // Head
+    ctx.fillStyle = w.skin;
+    ctx.beginPath(); ctx.arc(p.x, p.y - 20 * z, 4.5 * z, 0, Math.PI * 2); ctx.fill();
+    // Hair
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(p.x, p.y - 21.5 * z, 4.5 * z, Math.PI, Math.PI * 2); ctx.fill();
+  }
+
+  // Speech Bubble
+  if (w.bubble && w.bubbleTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.beginPath(); ctx.arc(p.x, p.y - 33 * z, 8 * z, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `${Math.max(8, 10 * z)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(w.bubble, p.x, p.y - 32.5 * z);
+    ctx.restore();
+  }
+}
+
+function updateWorkers(dt) {
+  const floor = state.floors[state.activeFloor];
+  if (!floor) return;
+  const unlockedRooms = floor.rooms.filter(r => r.unlocked);
+  workers.forEach(w => {
+    const dx = w.tx - w.gx;
+    const dy = w.ty - w.gy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.12) {
+      w.wait -= dt;
+      if (w.wait <= 0) {
+        const nextRoom = unlockedRooms[Math.floor(Math.random() * unlockedRooms.length)];
+        if (nextRoom) {
+          const tpl = getRoomTemplate(nextRoom.id);
+          w.tx = tpl.gx + 0.55 + Math.random() * Math.max(0.4, tpl.w - 1.1);
+          w.ty = tpl.gy + 0.55 + Math.random() * Math.max(0.4, tpl.h - 1.1);
+          w.roomId = nextRoom.id;
+        }
+        w.wait = 1.8 + Math.random() * 4;
+        if (Math.random() < 0.45 && !w.isPet) {
+          w.bubble = BUBBLES[Math.floor(Math.random() * BUBBLES.length)];
+          w.bubbleTimer = 2.4;
+        }
+      }
+    } else {
+      const step = w.speed * dt;
+      w.gx += (dx / dist) * Math.min(step, dist);
+      w.gy += (dy / dist) * Math.min(step, dist);
+    }
+    if (w.bubbleTimer > 0) w.bubbleTimer -= dt;
+  });
+}
+
+function render(dt) {
+  animTime += dt;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width, H = rect.height;
+  const th = THEMES[state.theme] || THEMES.modern;
+
+  // Ambient Background Gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, th.bgTop);
+  grad.addColorStop(1, th.bgBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle ambient grid glow dots
+  ctx.fillStyle = state.theme === 'cyber' ? 'rgba(56,189,248,0.08)' : 'rgba(255,255,255,0.03)';
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.arc(W * (0.15 + i * 0.14), H * (0.2 + Math.sin(animTime * 0.5 + i) * 0.08), 110, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const floor = state.floors[state.activeFloor];
+  if (!floor) return;
+
+  // Building Base Slab (9 x 8 grid)
+  const BW = 9, BD = 8;
+  const b00 = isoToScreen(0, 0, -14);
+  const b10 = isoToScreen(BW, 0, -14);
+  const b11 = isoToScreen(BW, BD, -14);
+  const b01 = isoToScreen(0, BD, -14);
+  const s00 = isoToScreen(0, 0, 0);
+  const s10 = isoToScreen(BW, 0, 0);
+  const s11 = isoToScreen(BW, BD, 0);
+  const s01 = isoToScreen(0, BD, 0);
+
+  // Drop shadow under building
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 28;
+  ctx.shadowOffsetY = 18;
+  drawIsoPoly([b00, b10, b11, b01], '#0f172a');
+  ctx.restore();
+
+  drawIsoPoly([b01, b11, s11, s01], th.slabSideL);
+  drawIsoPoly([b10, b11, s11, s10], th.slabSideR);
+
+  // Back exterior walls
+  const wTop00 = isoToScreen(0, 0, WALL_H);
+  const wTop10 = isoToScreen(BW, 0, WALL_H);
+  const wTop01 = isoToScreen(0, BD, WALL_H);
+  drawIsoPoly([s00, s10, wTop10, wTop00], th.wallL, 'rgba(0,0,0,0.12)', 1);
+  drawIsoPoly([s00, s01, wTop01, wTop00], th.wallR, 'rgba(0,0,0,0.12)', 1);
+
+  // Room Floors & Selection Glow
+  ROOM_TEMPLATES.forEach(tpl => {
+    const rState = floor.rooms.find(r => r.id === tpl.id);
+    const p00 = isoToScreen(tpl.gx, tpl.gy, 0);
+    const p10 = isoToScreen(tpl.gx + tpl.w, tpl.gy, 0);
+    const p11 = isoToScreen(tpl.gx + tpl.w, tpl.gy + tpl.h, 0);
+    const p01 = isoToScreen(tpl.gx, tpl.gy + tpl.h, 0);
+    const fillCol = rState.unlocked ? tpl.colorFloor : '#475569';
+    drawIsoPoly([p00, p10, p11, p01], fillCol, selectedRoomId === tpl.id ? '#38bdf8' : 'rgba(15,23,42,0.35)', selectedRoomId === tpl.id ? 3 : 1.5);
+    if (th.floorTint && rState.unlocked) drawIsoPoly([p00, p10, p11, p01], th.floorTint);
+
+    // Subtle tile lines
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+    ctx.lineWidth = 1;
+    for (let tx = 1; tx < tpl.w; tx++) {
+      const a = isoToScreen(tpl.gx + tx, tpl.gy, 0);
+      const b = isoToScreen(tpl.gx + tx, tpl.gy + tpl.h, 0);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (let ty = 1; ty < tpl.h; ty++) {
+      const a = isoToScreen(tpl.gx, tpl.gy + ty, 0);
+      const b = isoToScreen(tpl.gx + tpl.w, tpl.gy + ty, 0);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  });
+
+  // Sort & Draw Rooms Interior
+  ROOM_TEMPLATES.forEach(tpl => {
+    const rState = floor.rooms.find(r => r.id === tpl.id);
+    drawRoomInterior(tpl, rState, th);
+  });
+
+  // Draw Elevator Glowing Upgrade Sign
+  drawElevatorSign();
+
+  // Draw Employees sorted by depth (gx + gy)
+  const sortedWorkers = [...workers].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+  sortedWorkers.forEach(drawWorker);
+
+  // Luxury Supercar Parking Pad Indicator if owned
+  if (state.shopOwned['car_lambo']) {
+    const cp = isoToScreen(1.2, 8.6, 4);
+    ctx.font = `${28 * cam.zoom}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('🏎️', cp.x, cp.y);
+  }
+  if (state.shopOwned['heli_vip']) {
+    const hp = isoToScreen(7.8, -0.7, 50 + Math.sin(animTime * 2) * 5);
+    ctx.font = `${30 * cam.zoom}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('🚁', hp.x, hp.y);
+  }
+
+  // Confetti Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.vy += 420 * dt;
+    pt.life -= dt * 0.9;
+    if (pt.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = pt.life;
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(pt.rot + animTime * 6);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size * 0.65);
+    ctx.restore();
+  }
+
+  // Floating +$ Text
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const fl = floaters[i];
+    fl.y += fl.vy * dt;
+    fl.life -= dt * 0.85;
+    if (fl.life <= 0) { floaters.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = fl.life;
+    ctx.font = '900 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(fl.text, fl.x + 1, fl.y + 1);
+    ctx.fillStyle = fl.color;
+    ctx.fillText(fl.text, fl.x, fl.y);
+    ctx.restore();
+  }
+}
+
+// ---------- Canvas Input (Pan, Zoom, Tap Room) ----------
+function screenToGrid(sx, sy) {
+  const dx = (sx - cam.x) / cam.zoom;
+  const dy = (sy - cam.y) / cam.zoom;
+  const gx = (dx / (TILE_W / 2) + dy / (TILE_H / 2)) / 2;
+  const gy = (dy / (TILE_H / 2) - dx / (TILE_W / 2)) / 2;
+  return { gx, gy };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  SFX.init();
+  cam.dragging = true;
+  cam.moved = false;
+  cam.startX = e.clientX;
+  cam.startY = e.clientY;
+  cam.origX = cam.x;
+  cam.origY = cam.y;
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!cam.dragging) return;
+  const dx = e.clientX - cam.startX;
+  const dy = e.clientY - cam.startY;
+  if (Math.hypot(dx, dy) > 6) cam.moved = true;
+  cam.x = cam.origX + dx;
+  cam.y = cam.origY + dy;
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  cam.dragging = false;
+  if (!cam.moved) {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const { gx, gy } = screenToGrid(sx, sy);
+    const hit = ROOM_TEMPLATES.find(r => gx >= r.gx && gx <= r.gx + r.w && gy >= r.gy && gy <= r.gy + r.h);
+    if (hit) {
+      SFX.play('click');
+      selectRoom(hit.id);
+      const gain = Math.max(250, Math.floor(getTotalIncomePerSec() * 0.4));
+      state.cash += gain;
+      spawnFloater(sx, sy - 10, `+$${fmt(gain)}`, '#34d399');
+    } else {
+      closeRoomPopup();
+      const gain = Math.max(100, Math.floor(getTotalIncomePerSec() * 0.25));
+      state.cash += gain;
+      SFX.play('coin');
+      spawnFloater(sx, sy - 10, `+$${fmt(gain)}`, '#fde047');
+    }
+  }
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoomCamera(e.deltaY < 0 ? 0.08 : -0.08);
+}, { passive: false });
+
+// ---------- Room Popup ----------
+function selectRoom(roomId) {
+  selectedRoomId = roomId;
+  const floor = state.floors[state.activeFloor];
+  const rState = floor.rooms.find(r => r.id === roomId);
+  const tpl = getRoomTemplate(roomId);
+  const popup = document.getElementById('room-popup');
+  popup.classList.remove('hidden');
+
+  document.getElementById('rp-icon').textContent = tpl.icon;
+  document.getElementById('rp-name').textContent = tpl.name;
+  document.getElementById('rp-lvl').textContent = rState.unlocked ? `Lv.${rState.level}` : 'LOCKED';
+  document.getElementById('rp-desc').textContent = tpl.desc;
+  document.getElementById('rp-income').textContent = rState.unlocked ? `+$${fmt(getRoomIncome(state.activeFloor, rState))}/s` : 'Locked';
+  document.getElementById('rp-staff').textContent = `👥 ${rState.unlocked ? tpl.staffBase + Math.floor(rState.level / 4) : 0}`;
+  const mgr = MANAGERS_LIST.find(m => m.room === roomId);
+  document.getElementById('rp-mgr').textContent = (mgr && state.managers[mgr.id]) ? `👔 ${mgr.name}` : 'No Manager';
+
+  const actions = document.getElementById('rp-actions');
+  if (!rState.unlocked) {
+    actions.innerHTML = `
+      <button onclick="unlockRoom('${roomId}')" class="col-span-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xs shadow hover:brightness-110 transition">
+        🔓 Unlock Room (${state.unlimitedMode ? 'FREE ∞' : '$' + fmt(tpl.baseCost)})
+      </button>`;
+  } else {
+    const cost = getUpgradeCost(rState);
+    actions.innerHTML = `
+      <button onclick="upgradeRoom('${roomId}', 1)" class="py-2 px-1 rounded-xl bg-blue-600 text-white font-extrabold text-[11px] hover:brightness-110 transition">
+        ⬆️ +1 Lv<br><span class="text-amber-300">${state.unlimitedMode ? 'FREE ∞' : '$' + fmt(cost)}</span>
+      </button>
+      <button onclick="upgradeRoom('${roomId}', 10)" class="py-2 px-1 rounded-xl bg-indigo-600 text-white font-extrabold text-[11px] hover:brightness-110 transition">
+        ⚡ +10 Lv<br><span class="text-amber-300">${state.unlimitedMode ? 'FREE ∞' : 'BULK'}</span>
+      </button>
+      <button onclick="upgradeRoom('${roomId}', 50)" class="py-2 px-1 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-[11px] hover:brightness-110 transition">
+        👑 MAX Lv<br><span class="text-white/90">INSTANT</span>
+      </button>`;
+  }
+}
+
+function closeRoomPopup() {
+  selectedRoomId = null;
+  document.getElementById('room-popup').classList.add('hidden');
+}
+
+function unlockRoom(roomId) {
+  const floor = state.floors[state.activeFloor];
+  const rState = floor.rooms.find(r => r.id === roomId);
+  const tpl = getRoomTemplate(roomId);
+  if (!spend('cash', tpl.baseCost)) return;
+  rState.unlocked = true;
+  rState.level = 1;
+  SFX.play('upgrade');
+  addXP(30);
+  syncWorkers();
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 22);
+  toast(`Unlocked ${tpl.name}!`, 'success');
+  selectRoom(roomId);
+  updateHUD();
+  if (activeTab === 'build') renderPanel('build');
+}
+
+function upgradeRoom(roomId, amount = 1) {
+  const floor = state.floors[state.activeFloor];
+  const rState = floor.rooms.find(r => r.id === roomId);
+  const tpl = getRoomTemplate(roomId);
+  if (!rState.unlocked) { unlockRoom(roomId); return; }
+  const cost = getUpgradeCost(rState) * (amount === 1 ? 1 : amount * 2);
+  if (!spend('cash', cost)) return;
+  const before = rState.level;
+  rState.level = Math.min(tpl.maxLevel, rState.level + amount);
+  if (amount >= 50) rState.level = rState.level + 0;
+  SFX.play('upgrade');
+  addXP(Math.max(4, (rState.level - before) * 3));
+  syncWorkers();
+  const screenP = isoToScreen(tpl.gx + tpl.w / 2, tpl.gy + tpl.h / 2, 20);
+  spawnFloater(screenP.x, screenP.y, `Lv.${rState.level}!`, '#38bdf8');
+  if (amount >= 10) spawnConfetti(screenP.x, screenP.y, 14);
+  if (selectedRoomId === roomId) selectRoom(roomId);
+  updateHUD();
+  if (activeTab === 'build') renderPanel('build');
+}
+
+function upgradeAllRooms() {
+  const floor = state.floors[state.activeFloor];
+  let upgraded = 0;
+  floor.rooms.forEach(r => {
+    if (!r.unlocked) {
+      r.unlocked = true;
+      r.level = 1;
+      upgraded++;
+    } else if (r.level < 50) {
+      r.level = Math.min(50, r.level + 1);
+      upgraded++;
+    }
+  });
+  SFX.play('fanfare');
+  addXP(25);
+  syncWorkers();
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 28);
+  toast(upgraded > 0 ? `All rooms upgraded! (${upgraded} rooms)` : 'Every room is MAX Lv.50! 🎉', 'success');
+  if (selectedRoomId) selectRoom(selectedRoomId);
+  updateHUD();
+  if (activeTab === 'build') renderPanel('build');
+}
+
+function switchFloor(idx) {
+  const f = state.floors[idx];
+  if (!f.unlocked) {
+    if (!spend('cash', FLOORS[idx].unlockCost)) return;
+    f.unlocked = true;
+    f.rooms.forEach((r, i) => { if (i < 4) r.unlocked = true; });
+    SFX.play('fanfare');
+    spawnConfetti(canvas.width / 2, canvas.height / 2, 30);
+    toast(`🎉 ${FLOORS[idx].name} Unlocked!`, 'success');
+  }
+  state.activeFloor = idx;
+  state.theme = FLOORS[idx].theme;
+  closeRoomPopup();
+  workers.length = 0;
+  syncWorkers();
+  updateHUD();
+}
+
+// ---------- Quick Actions ----------
+function refillCurrency(type) {
+  SFX.play('coin');
+  state[type] = 999999999999;
+  if (type === 'cash') state.cash = 999999999999999;
+  spawnConfetti(canvas.width / 2, 90, 14);
+  toast(`∞ ${type.toUpperCase()} Refilled to MAX!`, 'success');
+  updateHUD();
+}
+
+function triggerTurboBoost() {
+  state.turboFactor = 2;
+  state.turboEnd = Date.now() + 60000;
+  SFX.play('upgrade');
+  spawnConfetti(canvas.width - 100, 100, 16);
+  toast('⚡ 2x TURBO Speed Activated (60s)!', 'success');
+  updateHUD();
+}
+
+function collectMegaRain() {
+  SFX.play('fanfare');
+  const gain = Math.max(100000, Math.floor(getTotalIncomePerSec() * 30));
+  state.cash += gain;
+  const W = canvas.parentElement.getBoundingClientRect().width;
+  for (let i = 0; i < 10; i++) {
+    spawnFloater(80 + Math.random() * (W - 160), 100 + Math.random() * 140, `+$${fmt(gain / 10)}`, '#34d399');
+  }
+  spawnConfetti(W / 2, 120, 32);
+  toast(`💰 CASH RAIN! +$${fmt(gain)}`, 'success');
+  updateHUD();
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  SFX.enabled = state.sound;
+  document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+  toast(state.sound ? 'Sound ON' : 'Sound OFF', 'info');
+}
+
+// ---------- Bottom Tabs & Drawer Panels ----------
+let activeTab = null;
+
+function openPanel(tab) {
+  SFX.play('click');
+  activeTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const isAct = btn.dataset.tab === tab;
+    btn.classList.toggle('bg-sky-500/15', isAct);
+    btn.classList.toggle('text-sky-500', isAct);
+    btn.classList.toggle('border', isAct);
+    btn.classList.toggle('border-sky-500/30', isAct);
+  });
+  document.getElementById('panel-overlay').classList.remove('hidden');
+  renderPanel(tab);
+}
+
+function closePanel() {
+  activeTab = null;
+  document.getElementById('panel-overlay').classList.add('hidden');
+}
+
+function renderPanel(tab) {
+  const titleEl = document.getElementById('panel-title');
+  const subEl = document.getElementById('panel-subtitle');
+  const iconEl = document.getElementById('panel-icon');
+  const body = document.getElementById('panel-body');
+
+  if (tab === 'shop') {
+    iconEl.textContent = '🛒';
+    titleEl.textContent = 'Unlimited VIP Shop';
+    subEl.textContent = 'Everything is free with ∞ Unlimited Diamonds, Gems & Coins!';
+    body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      ${SHOP_ITEMS.map(item => {
+        const owned = !!state.shopOwned[item.id];
+        const isRepeatable = item.type === 'warp';
+        return `<div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-extrabold text-xs sm:text-sm truncate">${item.name}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${item.desc}</div>
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black text-sky-500">${state.unlimitedMode ? 'FREE ∞' : item.priceLabel}</span>
+              <button onclick="buyShopItem('${item.id}')" class="px-3 py-1 rounded-lg text-[11px] font-black ${owned && !isRepeatable ? 'bg-emerald-500/20 text-emerald-500' : 'bg-gradient-to-r from-sky-500 to-blue-600 text-white hover:brightness-110'} transition">
+                ${owned && !isRepeatable ? '✓ OWNED' : (item.type === 'theme' && state.theme === item.theme ? 'ACTIVE' : 'GET NOW')}
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else if (tab === 'build') {
+    iconEl.textContent = '🏗️';
+    titleEl.textContent = 'Build & Upgrade Rooms';
+    subEl.textContent = FLOORS[state.activeFloor].name + ' — Expand your office empire!';
+    body.innerHTML = `
+      <div class="flex items-center justify-between gap-2 bg-sky-500/10 border border-sky-500/25 rounded-xl p-2.5">
+        <div class="flex gap-1.5">
+          ${FLOORS.map((f, i) => `<button onclick="switchFloor(${i}); renderPanel('build')" class="px-2.5 py-1 rounded-lg text-xs font-black ${state.activeFloor === i ? 'bg-sky-500 text-white' : 'bg-[var(--card)] border border-[var(--border)]'}">${f.unlocked ? 'F' + (i+1) : '🔒 F' + (i+1)}</button>`).join('')}
+        </div>
+        <button onclick="upgradeAllRooms()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-black shadow">⬆️ Upgrade All</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${ROOM_TEMPLATES.map(tpl => {
+          const r = state.floors[state.activeFloor].rooms.find(x => x.id === tpl.id);
+          const inc = getRoomIncome(state.activeFloor, r);
+          return `<div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-blue-500/15 flex items-center justify-center text-2xl shrink-0">${tpl.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-xs sm:text-sm truncate">${tpl.name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-500 text-[10px] font-black">${r.unlocked ? 'Lv.' + r.level : 'LOCKED'}</span>
+              </div>
+              <div class="text-[11px] text-emerald-500 font-bold tabular">${r.unlocked ? '+$' + fmt(inc) + '/s' : tpl.desc}</div>
+              <div class="mt-1.5 flex gap-1.5">
+                ${!r.unlocked
+                  ? `<button onclick="unlockRoom('${tpl.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">🔓 Unlock (${state.unlimitedMode ? '∞' : '$' + fmt(tpl.baseCost)})</button>`
+                  : `<button onclick="upgradeRoom('${tpl.id}', 1)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-black">+1 Lv</button>
+                     <button onclick="upgradeRoom('${tpl.id}', 10)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-black">+10</button>
+                     <button onclick="upgradeRoom('${tpl.id}', 50)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-black">MAX</button>`}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  } else if (tab === 'office') {
+    iconEl.textContent = '🏢';
+    titleEl.textContent = 'Office HQ, Quests & Contracts';
+    subEl.textContent = `Company Level ${state.level} • Happiness ${getHappiness()}% • Staff ${getTotalStaff()}`;
+    const xpPct = Math.min(100, Math.round((state.xp / state.xpNext) * 100));
+    body.innerHTML = `
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span>Level ${state.level} Progress</span>
+          <span class="text-sky-500 tabular">${state.xp} / ${state.xpNext} XP</span>
+        </div>
+        <div class="w-full h-2.5 bg-[var(--card-border)] rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-sky-400 to-blue-600 transition-all" style="width:${xpPct}%"></div>
+        </div>
+      </div>
+
+      <h3 class="font-black text-xs uppercase tracking-wider text-[var(--muted-foreground)] pt-1">Active Client Contracts</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${CONTRACTS_DEF.map(c => `<div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xl">${c.icon}</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs truncate">${c.name}</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">${c.client} • +$${fmt(c.reward)}</div>
+            </div>
+          </div>
+          <button onclick="completeContract('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black shrink-0">Sign Deal</button>
+        </div>`).join('')}
+      </div>
+
+      <h3 class="font-black text-xs uppercase tracking-wider text-[var(--muted-foreground)] pt-1">Office Missions</h3>
+      <div class="space-y-2">
+        ${MISSIONS_DEF.map(m => {
+          const prog = getMissionProgress(m);
+          const done = prog >= m.target;
+          const claimed = !!state.claimedMissions[m.id];
+          return `<div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs">${m.title}</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">Progress: ${Math.min(prog, m.target)} / ${m.target} • Reward: <span class="text-amber-500 font-bold">${m.reward}</span></div>
+            </div>
+            <button onclick="claimMission('${m.id}')" ${claimed || !done ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-[11px] font-black shrink-0 ${claimed ? 'bg-emerald-500/15 text-emerald-500' : (done ? 'bg-amber-500 text-white' : 'bg-[var(--card-border)] text-[var(--muted-foreground)]')}">
+              ${claimed ? '✓ Claimed' : (done ? 'Claim!' : 'Locked')}
+            </button>
+          </div>`;
+        }).join('')}
+      </div>`;
+  } else if (tab === 'managers') {
+    iconEl.textContent = '👔';
+    titleEl.textContent = 'Executive Managers';
+    subEl.textContent = 'Hire & max-level managers for huge revenue multipliers!';
+    body.innerHTML = `
+      <button onclick="hireAllManagers()" class="w-full py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-black text-xs shadow hover:brightness-110">
+        👑 Hire & Max Upgrade All Managers (∞)
+      </button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${MANAGERS_LIST.map(m => {
+          const lvl = state.managers[m.id] || 0;
+          const rarCol = m.rarity === 'Legendary' ? 'text-amber-500 bg-amber-500/15' : (m.rarity === 'Epic' ? 'text-fuchsia-500 bg-fuchsia-500/15' : (m.rarity === 'Rare' ? 'text-sky-500 bg-sky-500/15' : 'text-slate-400 bg-slate-500/15'));
+          return `<div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/15 flex items-center justify-center text-2xl shrink-0">${m.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-xs sm:text-sm truncate">${m.name}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${rarCol}">${m.rarity}</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${m.role} • <span class="text-emerald-500 font-bold">×${(1 + (m.mult - 1) * (1 + Math.max(0, lvl - 1) * 0.4)).toFixed(1)}</span></div>
+              <div class="mt-1.5 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold text-blue-500">${lvl > 0 ? 'Lv.' + lvl : 'Not Hired'}</span>
+                <button onclick="hireManager('${m.id}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-black hover:brightness-110">
+                  ${lvl > 0 ? '⬆️ Upgrade' : 'Hire Now'}
+                </button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  } else if (tab === 'invest') {
+    iconEl.textContent = '📈';
+    titleEl.textContent = 'Stock Market, Real Estate & IPO';
+    subEl.textContent = 'Trade live stocks, buy mega properties, and trigger IPO prestige!';
+    body.innerHTML = `
+      <div class="bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-black text-xs sm:text-sm text-amber-500">🏆 IPO Prestige Bonus: ×${state.prestigeMult}</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Launch an instant IPO boost to double permanent multiplier!</div>
+        </div>
+        <button onclick="triggerIPO()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-black shrink-0">IPO +×2</button>
+      </div>
+
+      <h3 class="font-black text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Live Stock Market</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${STOCKS_DEF.map(s => {
+          const st = state.stocks[s.id];
+          const prev = st.history[st.history.length - 2] || st.price;
+          const pct = ((st.price - prev) / prev) * 100;
+          const up = pct >= 0;
+          return `<div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-lg">${s.icon}</span>
+                <div>
+                  <div class="font-black text-xs">${s.id}</div>
+                  <div class="text-[10px] text-[var(--muted-foreground)]">${s.name}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-black text-xs tabular">$${st.price.toFixed(2)}</div>
+                <div class="text-[10px] font-bold ${up ? 'text-emerald-500' : 'text-rose-500'}">${up ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}%</div>
+              </div>
+            </div>
+            ${renderSparkline(st.history, up ? '#10b981' : '#f43f5e')}
+            <div class="flex items-center justify-between gap-1.5 text-[10px]">
+              <span class="font-bold text-[var(--muted-foreground)]">Owned: <span class="text-[var(--foreground)]">${fmt(st.shares)}</span></span>
+              <div class="flex gap-1">
+                <button onclick="tradeStock('${s.id}', 'buy')" class="px-2 py-1 rounded bg-emerald-600 text-white font-black">Buy +1K</button>
+                <button onclick="tradeStock('${s.id}', 'sell')" class="px-2 py-1 rounded bg-rose-600 text-white font-black">Sell All</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <h3 class="font-black text-xs uppercase tracking-wider text-[var(--muted-foreground)] pt-1">Luxury Real Estate Empire</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${REAL_ESTATE_DEF.map(re => {
+          const own = state.realEstate[re.id] || 0;
+          return `<div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-2xl">${re.icon}</span>
+              <div class="min-w-0">
+                <div class="font-extrabold text-xs truncate">${re.name} ${own > 0 ? `<span class="text-amber-500">×${own}</span>` : ''}</div>
+                <div class="text-[10px] text-emerald-500 font-bold">+$${fmt(re.income)}/s</div>
+              </div>
+            </div>
+            <button onclick="buyRealEstate('${re.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-[11px] font-black shrink-0">${state.unlimitedMode ? 'Buy ∞' : '$' + fmt(re.cost)}</button>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+}
+
+function renderSparkline(arr, color) {
+  const min = Math.min(...arr);
+  const max = Math.max(...arr);
+  const range = Math.max(0.01, max - min);
+  const pts = arr.map((v, i) => `${(i / (arr.length - 1)) * 180},${32 - ((v - min) / range) * 28}`).join(' ');
+  return `<svg viewBox="0 0 180 36" class="w-full h-9 overflow-visible"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}" /></svg>`;
+}
+
+// ---------- Actions for Panels ----------
+function buyShopItem(id) {
+  const item = SHOP_ITEMS.find(i => i.id === id);
+  if (!item) return;
+  if (!spend(item.currency, item.cost)) return;
+  SFX.play('fanfare');
+  if (item.type === 'mult') {
+    state.globalMult *= item.value;
+    state.shopOwned[id] = true;
+    toast(`${item.icon} Activated ${item.name}!`, 'success');
+  } else if (item.type === 'warp') {
+    const gain = Math.max(1000000, Math.floor(getTotalIncomePerSec() * item.seconds));
+    state.cash += gain;
+    toast(`⏩ Time Warp! Earned +$${fmt(gain)}!`, 'success');
+  } else if (item.type === 'pet' || item.type === 'luxury') {
+    state.globalMult *= item.value;
+    state.shopOwned[id] = true;
+    syncWorkers();
+    toast(`${item.icon} Unlocked ${item.name}!`, 'success');
+  } else if (item.type === 'theme') {
+    state.theme = item.theme;
+    state.shopOwned[id] = true;
+    toast(`🎨 Theme changed to ${item.name}!`, 'success');
+  }
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 24);
+  updateHUD();
+  renderPanel('shop');
+}
+
+function hireManager(id) {
+  const m = MANAGERS_LIST.find(x => x.id === id);
+  if (!spend('cash', m.cost)) return;
+  state.managers[id] = (state.managers[id] || 0) + 1;
+  SFX.play('upgrade');
+  addXP(20);
+  toast(`👔 ${m.name} upgraded to Lv.${state.managers[id]}!`, 'success');
+  updateHUD();
+  renderPanel('managers');
+}
+
+function hireAllManagers() {
+  MANAGERS_LIST.forEach(m => {
+    state.managers[m.id] = Math.max(10, (state.managers[m.id] || 0) + 5);
+  });
+  SFX.play('fanfare');
+  addXP(60);
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 30);
+  toast('👑 All Managers Hired & Boosted!', 'success');
+  updateHUD();
+  renderPanel('managers');
+}
+
+function tradeStock(id, action) {
+  const st = state.stocks[id];
+  if (action === 'buy') {
+    if (!spend('cash', st.price * 1000)) return;
+    st.shares += 1000;
+    SFX.play('coin');
+    toast(`Bought 1,000 shares of ${id}!`, 'success');
+  } else {
+    if (st.shares <= 0) return;
+    const profit = st.shares * st.price;
+    state.cash += profit;
+    st.shares = 0;
+    SFX.play('upgrade');
+    toast(`Sold all ${id} for +$${fmt(profit)}!`, 'success');
+  }
+  updateHUD();
+  renderPanel('invest');
+}
+
+function buyRealEstate(id) {
+  const re = REAL_ESTATE_DEF.find(r => r.id === id);
+  if (!spend('cash', re.cost)) return;
+  state.realEstate[id] = (state.realEstate[id] || 0) + 1;
+  SFX.play('upgrade');
+  addXP(35);
+  toast(`${re.icon} Acquired ${re.name}!`, 'success');
+  updateHUD();
+  renderPanel('invest');
+}
+
+function completeContract(id) {
+  const c = CONTRACTS_DEF.find(x => x.id === id);
+  state.cash += c.reward;
+  state.contractsCompleted++;
+  SFX.play('fanfare');
+  addXP(c.xp);
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 24);
+  toast(`📝 Contract Signed! +$${fmt(c.reward)}`, 'success');
+  updateHUD();
+  renderPanel('office');
+}
+
+function getMissionProgress(m) {
+  if (m.type === 'maxRoomLvl') return Math.max(...state.floors.flatMap(f => f.rooms.map(r => r.level)));
+  if (m.type === 'unlockedF0') return state.floors[0].rooms.filter(r => r.unlocked).length;
+  if (m.type === 'hiredManagers') return Object.keys(state.managers).length;
+  if (m.type === 'unlockedFloors') return state.floors.filter(f => f.unlocked).length;
+  if (m.type === 'shopOwned') return Object.keys(state.shopOwned).length;
+  return 0;
+}
+
+function claimMission(id) {
+  const m = MISSIONS_DEF.find(x => x.id === id);
+  if (!m || state.claimedMissions[id]) return;
+  state.claimedMissions[id] = true;
+  SFX.play('fanfare');
+  addXP(50);
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 22);
+  toast(`🎁 Mission Claimed: ${m.reward}!`, 'success');
+  updateHUD();
+  renderPanel('office');
+}
+
+function triggerIPO() {
+  state.prestigeMult *= 2;
+  SFX.play('fanfare');
+  addXP(100);
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 40);
+  toast(`🚀 IPO LAUNCHED! Global Multiplier is now ×${state.prestigeMult}!`, 'success');
+  updateHUD();
+  renderPanel('invest');
+}
+
+// ---------- Settings & Unlimited Modal ----------
+function toggleUnlimitedModal() {
+  SFX.play('click');
+  activeTab = 'unlimited';
+  document.getElementById('panel-icon').textContent = '♾️';
+  document.getElementById('panel-title').textContent = 'Unlimited God Mode';
+  document.getElementById('panel-subtitle').textContent = 'All coins, cash, gems, and diamonds are unlimited!';
+  document.getElementById('panel-body').innerHTML = `
+    <div class="bg-gradient-to-br from-violet-600/20 to-fuchsia-600/20 border border-violet-500/40 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-black text-sm">∞ Unlimited Everything Mode</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Never run out of Cash, Coins, Gems or Diamonds</div>
+        </div>
+        <button onclick="state.unlimitedMode = !state.unlimitedMode; enforceUnlimited(); updateHUD(); toggleUnlimitedModal();" class="px-4 py-1.5 rounded-full font-black text-xs ${state.unlimitedMode ? 'bg-emerald-500 text-white' : 'bg-[var(--card-border)]'}">
+          ${state.unlimitedMode ? 'ON ✓' : 'OFF'}
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="unlockEverythingNow()" class="py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-xs shadow">👑 Unlock ALL Floors & Rooms</button>
+        <button onclick="refillCurrency('diamonds'); refillCurrency('gems'); refillCurrency('coins'); refillCurrency('cash')" class="py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black text-xs shadow">💎 Refill ALL Currencies</button>
+      </div>
+    </div>`;
+  document.getElementById('panel-overlay').classList.remove('hidden');
+}
+
+function unlockEverythingNow() {
+  state.floors.forEach(f => {
+    f.unlocked = true;
+    f.rooms.forEach(r => { r.unlocked = true; r.level = Math.max(r.level, 10); });
+  });
+  MANAGERS_LIST.forEach(m => state.managers[m.id] = Math.max(state.managers[m.id] || 0, 5));
+  SFX.play('fanfare');
+  syncWorkers();
+  spawnConfetti(canvas.width / 2, canvas.height / 2, 45);
+  toast('🎉 ENTIRE EMPIRE UNLOCKED (All 3 Floors + Managers)!', 'success');
+  updateHUD();
+  closePanel();
+}
+
+function openSettings() {
+  activeTab = 'settings';
+  document.getElementById('panel-icon').textContent = '⚙️';
+  document.getElementById('panel-title').textContent = 'Game Settings';
+  document.getElementById('panel-subtitle').textContent = 'Customize visuals, audio & save data';
+  document.getElementById('panel-body').innerHTML = `
+    <div class="space-y-2.5">
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
+        <span class="font-bold text-xs">Visual Office Theme</span>
+        <div class="flex gap-1.5">
+          ${['modern', 'cyber', 'luxury'].map(t => `<button onclick="state.theme='${t}'; openSettings();" class="px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${state.theme===t ? 'bg-sky-500 text-white' : 'bg-[var(--card)] border border-[var(--border)]'}">${t}</button>`).join('')}
+        </div>
+      </div>
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
+        <span class="font-bold text-xs">Sound Effects</span>
+        <button onclick="toggleSound(); openSettings();" class="px-3 py-1 rounded-lg text-xs font-black ${state.sound ? 'bg-emerald-500 text-white' : 'bg-[var(--card-border)]'}">${state.sound ? 'ON' : 'OFF'}</button>
+      </div>
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
+        <span class="font-bold text-xs text-rose-500">Reset Progress</span>
+        <button onclick="resetGame()" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">Reset Save</button>
+      </div>
+    </div>`;
+  document.getElementById('panel-overlay').classList.remove('hidden');
+}
+
+function resetGame() {
+  state = createInitialState();
+  try { localStorage.removeItem('idle_office_unlimited_v1'); } catch (e) {}
+  workers.length = 0;
+  syncWorkers();
+  updateHUD();
+  closePanel();
+  toast('Game reset with Unlimited Mode ON!', 'info');
+}
+
+// ---------- HUD Update & Toasts ----------
+function updateHUD() {
+  enforceUnlimited();
+  document.getElementById('hud-level').textContent = state.level;
+  const inc = getTotalIncomePerSec();
+  document.getElementById('hud-income').textContent = `+$${fmt(inc)}/s`;
+  document.getElementById('hud-income-m').textContent = `+$${fmt(inc)}/s`;
+  const mult = state.globalMult * state.prestigeMult * getActiveTurbo();
+  document.getElementById('hud-mult').textContent = `×${fmt(mult)}`;
+  document.getElementById('hud-mult-m').textContent = `×${fmt(mult)}`;
+
+  document.getElementById('hud-cash').textContent = state.unlimitedMode ? '∞ $999.9T' : '$' + fmt(state.cash);
+  document.getElementById('hud-coins').textContent = state.unlimitedMode ? '∞' : fmt(state.coins);
+  document.getElementById('hud-gems').textContent = state.unlimitedMode ? '∞' : fmt(state.gems);
+  document.getElementById('hud-diamonds').textContent = state.unlimitedMode ? '∞' : fmt(state.diamonds);
+
+  document.getElementById('stat-happy').textContent = getHappiness() + '%';
+  document.getElementById('stat-staff').textContent = getTotalStaff();
+
+  FLOORS.forEach((f, i) => {
+    const btn = document.getElementById('floor-btn-' + i);
+    const active = state.activeFloor === i;
+    btn.textContent = f.unlocked ? `F${i + 1}` : `🔒F${i + 1}`;
+    btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition ${active ? 'bg-sky-500 text-white shadow' : 'hover:bg-[var(--background)]'}`;
+  });
+
+  const rem = Math.max(0, Math.ceil((state.turboEnd - Date.now()) / 1000));
+  document.getElementById('turbo-label').textContent = rem > 0 ? `2x (${rem}s)` : '2x Turbo';
+  const unHired = MANAGERS_LIST.length - Object.keys(state.managers).length;
+  const mb = document.getElementById('badge-managers');
+  mb.style.display = unHired > 0 ? 'flex' : 'none';
+  mb.textContent = unHired;
+}
+
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const bg = type === 'success' ? 'bg-emerald-600' : (type === 'warning' ? 'bg-amber-600' : 'bg-slate-800');
+  el.className = `${bg} text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-xl panel-anim`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2300);
+}
+
+// ---------- Game Loop ----------
+let lastTime = performance.now();
+let tickAccum = 0;
+let stockAccum = 0;
+let saveAccum = 0;
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  updateWorkers(dt);
+  render(dt);
+
+  tickAccum += dt;
+  if (tickAccum >= 1) {
+    tickAccum -= 1;
+    state.cash += getTotalIncomePerSec();
+    updateHUD();
+  }
+
+  stockAccum += dt;
+  if (stockAccum >= 3) {
+    stockAccum -= 3;
+    STOCKS_DEF.forEach(s => {
+      const st = state.stocks[s.id];
+      const next = Math.max(8, st.price * (1 + (Math.random() - 0.47) * 0.09));
+      st.price = next;
+      st.history.push(next);
+      if (st.history.length > 24) st.history.shift();
+    });
+    if (activeTab === 'invest') renderPanel('invest');
+  }
+
+  saveAccum += dt;
+  if (saveAccum >= 8) {
+    saveAccum -= 8;
+    saveState();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+syncWorkers();
+updateHUD();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
